@@ -3,38 +3,479 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AI Genesis Challenge leaderboard by ALTA School of Technology">
+<meta name="description" content="AI Genesis Challenge live leaderboard by ALTA School of Technology">
+<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0}img{max-width:100%}/* winners celebration */
+#cel{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,30,86,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .4s}
+#cel.on{opacity:1}
+#cel canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.celcard{position:relative;width:100%;max-width:540px;max-height:94vh;overflow:auto;background:#fff;border-radius:28px;padding:22px 24px 18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:scale(.85);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+#cel.on .celcard{transform:scale(1)}
+.celtrophy{font-size:54px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.celkick{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.18em;color:#1FA9D3;margin-top:10px}
+.celname{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;color:#0D1E56}
+.celname em{font-style:normal;background:linear-gradient(90deg,#1FA9D3,#2EC4A0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.celsub{font-size:16px;color:#56607A;font-weight:600}
+.celprize{display:inline-block;margin:10px 0 2px;background:#0D1E56;color:#FCC032;font-weight:800;font-size:17px;padding:10px 18px;border-radius:14px}
+.celother{margin-top:14px;text-align:left;border-top:1px solid #D6E9EF;padding-top:16px}
+.celother h4{margin:0 0 10px;font-size:14px;font-family:'JetBrains Mono',monospace;letter-spacing:.14em;color:#56607A;text-align:center}
+.celrow{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:12px}
+.celrow:nth-child(odd){background:#F3FAFC}
+.celrow b{width:26px;height:26px;border-radius:50%;background:#E8F5F9;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.celrow span{flex:1;font-weight:700}
+.celrow i{font-style:normal;font-size:12px;font-weight:700;color:#0D1E56;background:#FFF2C2;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.celbtn{position:sticky;bottom:0;margin-top:12px;border:0;cursor:pointer;width:100%;background:linear-gradient(90deg,#1FA9D3,#2EC4A0);color:#fff;font-weight:800;font-size:16px;padding:14px;border-radius:14px;font-family:inherit}
+.celopen{position:fixed;right:16px;bottom:16px;z-index:40;border:0;cursor:pointer;background:#0D1E56;color:#FCC032;font-weight:800;font-size:14px;padding:12px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(13,30,86,.3);font-family:inherit}
+.morewrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:16px 12px 18px;border-top:1px solid var(--line)}.morebtn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;background:var(--cyan,#22b8c7);color:#fff}.morebtn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.morebtn:hover{filter:brightness(1.05)}
+</style>
 <title>AI Genesis Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
-<style>
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1E56;background:linear-gradient(160deg,#F3FBFD 0%,#E4F5FA 55%,#EAF7EE 100%);display:flex;align-items:center;justify-content:center;padding:32px 16px}
-.card{width:100%;max-width:560px;background:#fff;border:1px solid #D6E9EF;border-radius:28px;padding:40px 28px;text-align:center;box-shadow:0 18px 44px rgba(13,30,86,.10)}
-.brand{font-weight:800;font-size:28px;letter-spacing:-.02em;line-height:1}
-.brand span{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:10px;background:linear-gradient(90deg,#3BC3E2,#3CCC8B);color:#fff;font-size:18px;letter-spacing:.06em;transform:rotate(-2deg)}
-.lock{font-size:56px;margin:28px 0 8px}
-h1{font-size:30px;font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
-p{font-size:17px;color:#56607A;margin:0 0 22px;line-height:1.5}
-.date{display:inline-block;background:#0D1E56;color:#fff;border-radius:18px;padding:14px 26px;font-weight:800;margin-bottom:24px}
-.date small{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.14em;color:#5FD3EE}
-.date b{display:block;font-size:24px;color:#FCC032;margin-top:2px}
-.btn{display:block;text-decoration:none;background:linear-gradient(90deg,#1FA9D3,#2EC4A0);color:#fff;font-weight:800;font-size:18px;padding:16px;border-radius:16px}
-.note{font-size:14px;margin:18px 0 0}
-.foot{font-size:13px;color:#56607A;margin-top:26px}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<style id="app-css">
+/* Alta branding */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:980px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar .tl{font-size:13px;font-weight:600;color:var(--muted)}
+.topbar .tl b{color:var(--ink)}
+.btn-apply{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.btn-apply:hover{opacity:.9}
+.btn-apply.alt{background:linear-gradient(90deg,#1FA9D3,#2EC4A0);color:#fff}
+.alta-sec{display:flex;flex-direction:column;gap:16px}
+.alta-sec h2{font-size:24px;line-height:1.2}
+.alta-sec h2 em{font-style:normal;background:linear-gradient(90deg,#1FA9D3,#2EC4A0);-webkit-background-clip:text;color:transparent}
+.alta-sec .lead{color:var(--muted);font-size:15px;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--muted)}
+.tours{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tour{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tour .v{position:relative;aspect-ratio:16/9;background:#0D1E56 center/cover no-repeat;cursor:pointer;border:0;width:100%;display:block;padding:0}
+.tour .v::after{content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(13,30,86,.85) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M8 5v14l11-7z'/></svg>") center/26px no-repeat;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.tour iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.tour .cap{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tour .cap{flex-direction:column;align-items:flex-start;gap:2px}.tour .cap b{font-size:15px;line-height:1.3}.tour .cap span{font-size:12.5px;color:var(--muted)}
+.talks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,31%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.talks .tour{scroll-snap-align:start}.tour.sm .cap b{font-size:14px}
+.cta{border-radius:22px;padding:28px;background:linear-gradient(135deg,#0D1E56,#1a3487);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cta h2{font-size:26px;line-height:1.2;color:#fff}
+.cta h2 em{font-style:normal;color:#5FD3EE}
+.cta p{color:#CFE0F5;margin-top:6px;font-size:15px;max-width:520px}
+.cta .btn-apply{background:#FCC032;color:#0D1E56;font-size:16px;padding:14px 26px}
+
+.strip{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.strip p{font-size:15px;font-weight:600}.strip p span{color:var(--muted);font-weight:500}
+.strip .acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);color:var(--ink);background:var(--surface-2);font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;text-decoration:none}
+@media (max-width:720px){.talks{grid-auto-columns:78%}.stats{grid-template-columns:repeat(2,1fr)}.tours{grid-template-columns:1fr}.topbar .tl{display:none}.cta{padding:22px}}
+
+/* Layout: one centred column — header, podium, prize ladder, searchable ranked table. */
+:root{
+  --bg:#F3FAFC; --surface:#FFFFFF; --surface-2:#E8F5F9; --line:#D6E9EF;
+  --ink:#0D1E56; --muted:#56607A; --cyan:#3BC3E2; --green:#3CCC8B; --amber:#FCC032; --coral:#FF8A73;
+  --gold:#F2B21B; --silver:#A9B6C8; --bronze:#D98E5F; --on-accent:#0D1E56; --danger:#C2412E;
+  --font-display:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1433; --surface:#111D45; --surface-2:#16255A; --line:#24356E;
+  --ink:#EAF2FF; --muted:#A3B0CF; --on-accent:#0A1433; --danger:#FF8A73; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1433; --surface:#111D45; --surface-2:#16255A; --line:#24356E;
+  --ink:#EAF2FF; --muted:#A3B0CF; --on-accent:#0A1433; --danger:#FF8A73; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;font-family:var(--font-display);text-wrap:balance}
+.mono{font-family:var(--font-mono)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:6px}
+.wordmark{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.wordmark b{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,6vw,46px);letter-spacing:-.03em}
+.wordmark span{margin-top:6px;transform:rotate(-3deg);background:linear-gradient(90deg,var(--cyan),var(--green));color:#fff;font-weight:800;font-size:clamp(14px,2.6vw,19px);letter-spacing:.12em;padding:4px 12px;border-radius:7px;box-shadow:4px 4px 0 var(--ink)}
+.subtitle{color:var(--muted);margin:10px 0 0;max-width:52ch}
+.status{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(60,204,139,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(60,204,139,0)}100%{box-shadow:0 0 0 0 rgba(60,204,139,0)}}
+@media (prefers-reduced-motion: reduce){.live i{animation:none}}
+.updated{font-size:12.5px;color:var(--muted)}
+/* podium */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end}
+.pod{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.pod .medal{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:var(--font-mono);color:#0D1E56}
+.pod.r1{order:2;border:2px solid var(--gold);padding-block:26px 22px}
+.pod.r2{order:1}.pod.r3{order:3}
+.pod.r1 .medal{background:var(--gold);width:54px;height:54px;font-size:20px}
+.pod.r2 .medal{background:var(--silver)}.pod.r3 .medal{background:var(--bronze)}
+.pod .nm{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.pod .meta{color:var(--muted);font-size:13px}
+.pod .sc{font-family:var(--font-mono);font-weight:700;font-size:22px}
+.pod.empty .nm{color:var(--muted);font-weight:600}
+/* prize ladder */
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.rung{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rung .rk{font-family:var(--font-mono);font-weight:700;font-size:12.5px;color:var(--muted)}
+.rung .pz{font-weight:800}
+.rung.gp{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rung.gp .rk{color:var(--amber)}
+/* table */
+.board{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-width:0;flex:0 1 300px}
+.search input{border:0;background:transparent;color:var(--ink);font:inherit;padding:10px 0;width:100%;min-width:0;outline:none}
+.search:focus-within{outline:2px solid var(--cyan);outline-offset:1px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.rank{font-family:var(--font-mono);font-weight:700;width:56px}
+td.name b{display:block;font-weight:700;overflow-wrap:anywhere}
+td.name small{color:var(--muted)}
+td.score{font-family:var(--font-mono);font-weight:700;font-size:16px;text-align:right;white-space:nowrap}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);min-width:120px}
+.bar span{display:block;height:100%}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.c1{background:var(--coral);color:#0D1E56}.c5{background:var(--cyan);color:#0D1E56}.c10{background:var(--green);color:#0D1E56}.c50{background:var(--amber);color:#0D1E56}
+tr.hit td{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.empty-state{padding:40px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty-state b{font-size:18px}
+.empty-state p{margin:0;color:var(--muted);max-width:46ch}
+/* scoring */
+.scoring{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.wlist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wrow{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}
+.wrow i{width:12px;height:12px;border-radius:50%}
+.wrow b{font-family:var(--font-mono)}
+.wrow small{display:block;color:var(--muted)}
+.notes{margin:12px 0 0;padding-left:18px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+/* editor */
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;border-radius:10px;padding:9px 16px;cursor:pointer}
+.btn:hover{border-color:var(--cyan)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.warn{color:var(--danger)}
+.editor{display:flex;flex-direction:column;gap:14px}
+.editor .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.editor textarea{width:100%;min-height:110px;font-family:var(--font-mono);font-size:12.5px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.editor input[type=text],.editor input[type=number]{font:inherit;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 6px}
+.sheet td,.sheet th{padding:6px 6px}
+.sheet input[type=number]{width:52px;text-align:center}
+.sheet input.nm{width:150px}.sheet input.ct{width:96px}
+.sheet input.pj{width:60px}
+.msg{font-size:13px;color:var(--muted)}
+.msg.err{color:var(--danger)}
+footer{color:var(--muted);font-size:12.5px;text-align:center}
+.alta{height:42px;width:auto;margin-bottom:14px;display:block;align-self:flex-start;object-fit:contain}.alta.dk{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .alta.lt{display:none}:root:not([data-theme="light"]) .alta.dk{display:block}}
+:root[data-theme="dark"] .alta.lt{display:none}:root[data-theme="dark"] .alta.dk{display:block}
+.rb{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-weight:800;color:#0D1E56;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(13,30,86,.18)}
+.rb1{background:linear-gradient(135deg,#FFE58A,#F2B21B 60%,#D9930A)}.rb2{background:linear-gradient(135deg,#F4F7FB,#B8C3D3 60%,#8D9AAE)}.rb3{background:linear-gradient(135deg,#F6CDAE,#D98E5F 60%,#B36B3E)}
+.pod.r1 .medal{background:linear-gradient(135deg,#FFE58A,#F2B21B 60%,#D9930A)}.pod.r2 .medal{background:linear-gradient(135deg,#F4F7FB,#B8C3D3 60%,#8D9AAE)}.pod.r3 .medal{background:linear-gradient(135deg,#F6CDAE,#D98E5F 60%,#B36B3E)}
+.pod .medal{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 3px 8px rgba(13,30,86,.2)}
+@media (max-width:720px){
+  .podium{gap:8px}
+  .pod{padding:14px 6px;border-radius:14px}
+  .pod.r1{padding-block:18px 16px}
+  .pod .medal{width:32px;height:32px;font-size:13px}
+  .pod.r1 .medal{width:38px;height:38px;font-size:15px}
+  .pod .nm{font-size:14px}.pod .meta{font-size:12px}.pod .sc{font-size:17px}
+  td,th{padding-left:8px;padding-right:8px}
+  td.rank{width:40px}
+  .chip{font-size:10.5px;padding:3px 8px}
+  .ladder{grid-template-columns:1fr 1fr} .rung.gp{grid-column:1/-1}
+  .scoring{grid-template-columns:1fr}
+  .status{align-items:flex-start}
+  th.bk,td.bk{display:none}
+}
 </style>
 </head>
 <body>
-<main class="card">
-  <div class="brand">AI GENESIS<br><span>CHALLENGE</span></div>
-  <div class="lock">🔒</div>
-  <h1>The leaderboard is now locked</h1>
-  <p>Final ranks will be revealed <b>live on Results Day</b>.<br>Who takes home the PS5 + GTA 6?</p>
-  <div class="date"><small>SATURDAY</small><b>5 Dec · 4:00 PM</b></div>
-  <a class="btn" href="https://us06web.zoom.us/meeting/register/zonCq7iNTT-6DLppKlxbxQ" target="_blank" rel="noopener">Register for Results Day →</a>
-  <p class="note">📌 You must attend Results Day to receive any reward.<br>⏰ Level 4 homework is due Fri, 4 Dec, 11:59 PM.</p>
-  <div class="foot">ALTA School of Technology · Creating Builders for an AI World.</div>
-</main>
+<template id="app-template"><div class="topbar"><div class="in"><span class="tl">AI Genesis is run by <b>ALTA School of Technology</b> · India's first AI-integrated B.Tech</span><a class="btn-apply" href="https://www.altaschool.tech/admissions?utm_source=ai-genesis&utm_medium=leaderboard&utm_campaign=topbar" target="_blank" rel="noopener">Apply to ALTA →</a></div></div>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">
+      <img class="alta lt" alt="ALTA School of Technology" src="data:image/png;base64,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"><img class="alta dk" alt="ALTA School of Technology" src="data:image/png;base64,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">
+      <div class="wordmark"><b>AI GENESIS</b><span>CHALLENGE</span></div>
+      <p class="subtitle">Final leaderboard for the November batch. Congratulations to every builder who made it to Launch Day! 🚀</p>
+    </div>
+    <div class="status">
+      <span class="live"><i></i><span id="stage">Starting soon</span></span>
+      <span class="updated" id="updated"></span>
+    </div>
+  </header>
+
+  <section class="podium" id="podium" aria-label="Top 3"></section>
+
+  <section aria-label="Prizes">
+    <div class="ladder">
+      <div class="rung gp"><span class="rk">RANK #1</span><span class="pz">PS5 + GTA 6</span></div>
+      <div class="rung"><span class="rk">TOP 5</span><span class="pz">1-year Premium AI subscription</span></div>
+      <div class="rung"><span class="rk">TOP 10</span><span class="pz">Alta merch kit</span></div>
+      <div class="rung"><span class="rk">TOP 25</span><span class="pz">Scholarship up to ₹3L</span></div>
+      <div class="rung"><span class="rk">TOP 50</span><span class="pz">Letter of Recommendation</span></div>
+    </div>
+  </section>
+
+
+  <section class="strip" aria-label="ALTA admissions">
+    <p>Love building with AI? <span>ALTA runs India's first AI-integrated B.Tech.</span></p>
+    <div class="acts"><a class="btn-ghost" href="#tours">▶ Campus tours</a><a class="btn-apply alt" href="https://www.altaschool.tech/admissions?utm_source=ai-genesis&utm_medium=leaderboard&utm_campaign=strip" target="_blank" rel="noopener">Apply Now →</a></div>
+  </section>
+
+  <section class="board" aria-label="Leaderboard">
+    <div class="board-head">
+      <h2 style="font-size:20px">Full leaderboard</h2>
+      <label class="search" for="q"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Find your name" autocomplete="off"></label>
+    </div>
+    <div class="tbl-wrap" id="tbl"></div>
+  </section>
+
+  <section class="scoring">
+    <div class="card">
+      <span class="eyebrow">How the score works</span>
+      <div class="wlist" id="weights"></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Good to know</span>
+      <ul class="notes">
+        <li>Every submission is verified. The leaderboard for each level is finalised by the day after the session.</li>
+        <li>Final ranks were announced live on Results Day, Sat 5 Dec.</li>
+        <li>Same score? The student who submitted first ranks higher.</li>
+        <li>Prizes stack down the ladder: the top 5 also get merch, a scholarship and an LoR.</li>
+        <li><b>Attending at least 3 of the 4 live sessions is mandatory to win any reward. Rewards are for school students only (Class 12 or below); if a college student ranks in a reward slot, it passes to the next eligible student.</b></li>
+        <li>Name missing or spelt wrong? Message the AI Genesis team on WhatsApp.</li>
+      </ul>
+    </div>
+  </section>
+
+
+
+  <section class="alta-sec" aria-label="About ALTA">
+    <span class="eyebrow">Built by ALTA School of Technology</span>
+    <h2>Liked building with AI? <em>Do it for 4 years.</em></h2>
+    <p class="lead">ALTA runs an AI-first B.Tech in Computer Science across UGC/AICTE approved partner campuses. You build real projects from day one.</p>
+    <div class="stats">
+      <div class="stat"><b>5</b><span>Campuses across India</span></div>
+      <div class="stat"><b>₹24 LPA</b><span>Highest package</span></div>
+      <div class="stat"><b>50+</b><span>Industry mentors</span></div>
+      <div class="stat"><b>100%</b><span>Merit scholarship, up to</span></div>
+    </div>
+  </section>
+
+  <section class="alta-sec" id="tours" aria-label="Campus tours">
+    <span class="eyebrow">Campus tours</span>
+    <h2>Take a look inside <em>ALTA campuses</em></h2>
+    <div class="tours"><div class="tour"><button class="v" type="button" data-yt="77LWMQiYveA" style="background-image:url(https://i.ytimg.com/vi/77LWMQiYveA/hqdefault.jpg)" aria-label="Play: Inside ALTA"></button><div class="cap"><b>Inside ALTA</b><span>Campus tour · Pathshala by Nova</span></div></div><div class="tour"><button class="v" type="button" data-yt="1HjO3IraQ08" style="background-image:url(https://i.ytimg.com/vi/1HjO3IraQ08/hqdefault.jpg)" aria-label="Play: SAGE University, Indore"></button><div class="cap"><b>SAGE University, Indore</b><span>Full campus tour · Kavach Khanna</span></div></div><div class="tour"><button class="v" type="button" data-yt="gQu7_pqEFfY" style="background-image:url(https://i.ytimg.com/vi/gQu7_pqEFfY/hqdefault.jpg)" aria-label="Play: ALTA Hyderabad"></button><div class="cap"><b>ALTA Hyderabad</b><span>Campus tour · Kavach Khanna</span></div></div><div class="tour"><button class="v" type="button" data-yt="d0UJVbz8Iek" style="background-image:url(https://i.ytimg.com/vi/d0UJVbz8Iek/hqdefault.jpg)" aria-label="Play: VGU, Jaipur"></button><div class="cap"><b>VGU, Jaipur</b><span>Campus tour · Yash Garg</span></div></div></div>
+  </section>
+
+  <section class="alta-sec" aria-label="What people say about ALTA">
+    <span class="eyebrow">Reviews and stories</span>
+    <h2>What creators and students say <em>about ALTA</em></h2>
+    <div class="talks"><div class="tour sm"><button class="v" type="button" data-yt="pW8mLYDkDd8" style="background-image:url(https://i.ytimg.com/vi/pW8mLYDkDd8/hqdefault.jpg)" aria-label="Play: Live Q&A with ALTA founder Ashish Munjal"></button><div class="cap"><b>Live Q&A with ALTA founder Ashish Munjal</b><span>Vedantu College Connect</span></div></div><div class="tour sm"><button class="v" type="button" data-yt="aC1KtmVO6cA" style="background-image:url(https://i.ytimg.com/vi/aC1KtmVO6cA/hqdefault.jpg)" aria-label="Play: Is ALTA worth it? Fees, placements, admission"></button><div class="cap"><b>Is ALTA worth it? Fees, placements, admission</b><span>Pathshala by Nova</span></div></div><div class="tour sm"><button class="v" type="button" data-yt="LtRoUDKcUz8" style="background-image:url(https://i.ytimg.com/vi/LtRoUDKcUz8/hqdefault.jpg)" aria-label="Play: Full review of ALTA School of Technology"></button><div class="cap"><b>Full review of ALTA School of Technology</b><span>Zaki Saudagar</span></div></div><div class="tour sm"><button class="v" type="button" data-yt="s0kFcNK_qEI" style="background-image:url(https://i.ytimg.com/vi/s0kFcNK_qEI/hqdefault.jpg)" aria-label="Play: Is ALTA worth it for B.Tech in 2026?"></button><div class="cap"><b>Is ALTA worth it for B.Tech in 2026?</b><span>CollegeSearch</span></div></div><div class="tour sm"><button class="v" type="button" data-yt="TcsdOk83c8I" style="background-image:url(https://i.ytimg.com/vi/TcsdOk83c8I/hqdefault.jpg)" aria-label="Play: ALTA 2026: AI-first CSE program explained"></button><div class="cap"><b>ALTA 2026: AI-first CSE program explained</b><span>Engineering in Kannada</span></div></div><div class="tour sm"><button class="v" type="button" data-yt="-gb7WeyARS4" style="background-image:url(https://i.ytimg.com/vi/-gb7WeyARS4/hqdefault.jpg)" aria-label="Play: Inside the mind of a 99.98 scorer: Aditya's story"></button><div class="cap"><b>Inside the mind of a 99.98 scorer: Aditya's story</b><span>ALTA School of Technology</span></div></div></div>
+  </section>
+
+  <section class="cta" aria-label="Apply">
+    <div><h2>Your AI journey starts here. <em>Join ALTA.</em></h2><p>Applications for the next B.Tech batch at ALTA School of Technology. AI Genesis top performers get scholarships of up to ₹3 Lakh.</p></div>
+    <a class="btn-apply" href="https://www.altaschool.tech/admissions?utm_source=ai-genesis&utm_medium=leaderboard&utm_campaign=cta" target="_blank" rel="noopener">Apply Now →</a>
+  </section>
+
+  <footer>ALTA School of Technology · Creating Builders for an AI World.</footer>
+</div></template>
+<div id="mount"></div>
+<script id="app-js">
+(function(){
+  "use strict";
+  var TPL = document.getElementById("app-template");
+  document.getElementById("mount").appendChild(TPL.content.cloneNode(true));
+    var W = {project:50, homework:25, quiz:10, attendance:10, social:5};
+  var COLORS = {project:"var(--ink)", homework:"var(--cyan)", quiz:"var(--amber)", attendance:"var(--coral)", social:"var(--green)"};
+  var LABELS = {project:["Final project","Project + 3-minute demo, out of 100"], homework:["Homework builds","4 builds, each out of 10"], quiz:["Session quizzes","Quiz % in each of the 4 sessions"], attendance:["Attendance","Present for each live level"], social:["Social engagement","LinkedIn post + Instagram follow"]};
+  var state = {stage:"Loading…", updated:"", students:[]};
+
+  function n(v){ var x = parseFloat(v); return isFinite(x) ? x : 0; }
+  function arr4(a){ a = Array.isArray(a) ? a : []; return [0,1,2,3].map(function(i){ return a[i] === "" || a[i] == null ? null : n(a[i]); }); }
+  function clamp(x,lo,hi){ return Math.max(lo, Math.min(hi, x)); }
+  function parts(s){
+    var att = arr4(s.att), q = arr4(s.quiz), hw = arr4(s.hw);
+    var sum = function(a,cap){ return a.reduce(function(t,v){ return t + (v==null?0:clamp(v,0,cap)); },0); };
+    return {
+      project: clamp(n(s.project),0,100)/100*W.project,
+      homework: sum(hw,10)/40*W.homework,
+      quiz: sum(q,100)/400*W.quiz,
+      attendance: sum(att,1)/4*W.attendance,
+      social: (clamp(n(s.li),0,1)+clamp(n(s.ig),0,1))/2*W.social,
+      _p: clamp(n(s.project),0,100), _hw: sum(hw,10), _q: sum(q,100)
+    };
+  }
+  function ranked(){
+    var list = state.students.map(function(s){ var p = parts(s); var t = p.project+p.homework+p.quiz+p.attendance+p.social; return {s:s,p:p,total:Math.round(t*10)/10}; });
+    var big = 1e15;
+    list.sort(function(a,b){ return b.total-a.total || ((a.s.first==null?big:a.s.first)-(b.s.first==null?big:b.s.first)) || String(a.s.name).localeCompare(String(b.s.name)); });
+    list.forEach(function(x,i){ x.rank = i+1; });
+    return list;
+  }
+  function tier(r){ if (r===1) return ["PS5 + GTA 6","c1"]; if (r<=5) return ["AI subscription","c5"]; if (r<=10) return ["Alta merch","c10"]; if (r<=25) return ["Scholarship + LoR","c50"]; if (r<=50) return ["LoR","c50"]; return null; }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fmtDate(iso){ if (iso === "final") return "Final results · Sat, 5 Dec 2026"; if (!iso) return ""; var d = new Date(iso); if (isNaN(d)) return ""; return "Refreshed " + d.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}); }
+
+  function renderHeader(){
+    document.getElementById("stage").textContent = state.stage || "Starting soon";
+    document.getElementById("updated").textContent = fmtDate(state.updated);
+  }
+  function renderPodium(list){
+    var pod = document.getElementById("podium"); pod.textContent = "";
+    for (var i=0;i<3;i++){
+      var x = list[i], c = el("div","pod r"+(i+1)+(x?"":" empty"));
+      c.appendChild(el("div","medal", String(i+1)));
+      if (x){ c.appendChild(el("div","nm", x.s.name || "Unnamed")); if (x.s.city) c.appendChild(el("div","meta", x.s.city)); c.appendChild(el("div","sc", x.total.toFixed(1))); }
+      else { c.appendChild(el("div","nm","Waiting for scores")); c.appendChild(el("div","meta", i===0 ? "Rank #1 wins the PS5 + GTA 6" : "Top 5 win a 1-year AI subscription")); }
+      pod.appendChild(c);
+    }
+  }
+  function bar(p){
+    var b = el("div","bar"); ["project","homework","quiz","attendance","social"].forEach(function(k){ var sp = el("span"); sp.style.width = (p[k])+"%"; sp.style.background = COLORS[k]; sp.title = LABELS[k][0]+": "+p[k].toFixed(1)+" / "+W[k]; b.appendChild(sp); }); return b;
+  }
+  var LIMIT = 25;
+  function renderTable(list){
+    var box = document.getElementById("tbl"); box.textContent = "";
+    if (!list.length){
+      var e = el("div","empty-state"); e.appendChild(el("b",null,"Scores go live after Level 1")); e.appendChild(el("p",null,"Level 1: Spot the Glitch is on Sat, 14 Nov at 6 PM. Attend, take the quiz and submit your homework build to get on the board."));
+      box.appendChild(e); return;
+    }
+    var q = (document.getElementById("q").value || "").trim().toLowerCase();
+    var t = el("table"), th = el("thead"), hr = el("tr");
+    [["Rank",""],["Student",""],["Breakdown","bk"],["Score",""]].forEach(function(h){ var c = el("th",h[1],h[0]); if (h[0]==="Score") c.style.textAlign="right"; hr.appendChild(c); });
+    th.appendChild(hr); t.appendChild(th);
+    var tb = el("tbody"), shown = 0;
+    list.forEach(function(x){
+      var name = String(x.s.name||""), hit = q && (name.toLowerCase().indexOf(q) > -1 || String(x.s.city||"").toLowerCase().indexOf(q) > -1);
+      if (q && !hit) return;
+      shown++;
+      if (!q && shown > LIMIT) return;
+      var tr = el("tr", hit ? "hit" : "");
+      var rc = el("td","rank"); if (x.rank <= 3) rc.appendChild(el("span","rb rb"+x.rank, String(x.rank))); else rc.textContent = "#"+x.rank; tr.appendChild(rc);
+      var nm = el("td","name"); nm.appendChild(el("b",null,name || "Unnamed")); if (x.s.city) nm.appendChild(el("small",null,x.s.city)); tr.appendChild(nm);
+      var bk = el("td","bk"); bk.appendChild(bar(x.p)); tr.appendChild(bk);
+      tr.appendChild(el("td","score",x.total.toFixed(1)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); box.appendChild(t);
+    if (!q && list.length > LIMIT){
+      var mw = el("div","morewrap");
+      var mb = el("button","morebtn","Show more ↓ (" + (list.length - LIMIT) + " more)");
+      mb.type = "button"; mb.onclick = function(){ LIMIT += 25; renderTable(ranked()); };
+      var ab = el("button","morebtn ghost","Show all " + list.length);
+      ab.type = "button"; ab.onclick = function(){ LIMIT = 1e9; renderTable(ranked()); };
+      mw.appendChild(mb); mw.appendChild(ab); box.appendChild(mw);
+    } else if (!q && LIMIT > 25 && list.length > 25){
+      var lw = el("div","morewrap"), lb = el("button","morebtn ghost","Show less ↑");
+      lb.type = "button"; lb.onclick = function(){ LIMIT = 25; renderTable(ranked()); document.getElementById("tbl").scrollIntoView({behavior:"smooth"}); };
+      lw.appendChild(lb); box.appendChild(lw);
+    }
+    if (q && !shown){ var e2 = el("div","empty-state"); e2.appendChild(el("b",null,"No match for “"+q+"”")); e2.appendChild(el("p",null,"Check the spelling, or message the AI Genesis team if your name is missing.")); box.appendChild(e2); }
+  }
+  function renderWeights(){
+    var w = document.getElementById("weights"); w.textContent = "";
+    ["project","homework","quiz","attendance","social"].forEach(function(k){
+      var r = el("div","wrow"), i = el("i"); i.style.background = COLORS[k]; r.appendChild(i);
+      var d = el("div"); d.appendChild(el("span",null,LABELS[k][0])); d.appendChild(el("small",null,LABELS[k][1])); r.appendChild(d);
+      r.appendChild(el("b",null,W[k]+"%")); w.appendChild(r);
+    });
+  }
+  var NONSCHOOL = ["Md A.", "Khan R.", "jay g.", "Divyanshu r.", "Sameer", "Madhav T.", "Iqra A.", "Sarthak C.", "Abdul M.", "KADHIR K.", "Soham M.", "Sarthak", "Rajveer D.", "Ananda R.", "Mayukh S.", "Prabhudatta S.", "Samarth G.", "Amit P.", "Pranav S.", "Prasad y.", "Vikhyat S.", "Savio X.", "Akshay Y.", "Harshit", "P.Tanu S.", "Ashwin R.", "Krishnaja"];
+  function eligible(x){ var a = arr4(x.s.att); var n3 = a.reduce(function(t,v){ return t + (v===1?1:0); },0); return n3 >= 3 && NONSCHOOL.indexOf(x.s.name) === -1; }
+  function confetti(cv){
+    var ctx = cv.getContext("2d"), W, H, P = [], cols = ["#FCC032","#3BC3E2","#3CCC8B","#FF8A73","#0D1E56","#ffffff"];
+    function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; } size(); addEventListener("resize", size);
+    function burst(x,y,n){ for (var i=0;i<n;i++){ var a=Math.random()*Math.PI*2, s=4+Math.random()*9; P.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:4+Math.random()*5,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:180+Math.random()*80}); } }
+    burst(W/2,H*0.35,180); setTimeout(function(){ burst(W*0.2,H*0.3,90); burst(W*0.8,H*0.3,90); },400); setTimeout(function(){ burst(W/2,H*0.25,120); },900);
+    (function tick(){ ctx.clearRect(0,0,W,H); P = P.filter(function(p){ return p.life-- > 0 && p.y < H+20; });
+      P.forEach(function(p){ p.vy += 0.22; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.c; ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r); ctx.restore(); });
+      if (P.length) requestAnimationFrame(tick); })();
+  }
+  function nice(s){ return String(s).replace(/(^|\s)(\S)/g,function(m,a,b){ return a+b.toUpperCase(); }); }
+  function celebrate(){
+    var el2 = document.getElementById("cel"); if (el2) el2.remove();
+    var win = ranked().filter(eligible); if (!win.length) return;
+    var top = win[0], first = nice(String(top.s.name).split(" ")[0]);
+    var box = el("div"); box.id = "cel";
+    var cv = document.createElement("canvas"); box.appendChild(cv);
+    var card = el("div","celcard");
+    card.appendChild(el("div","celtrophy","🏆"));
+    card.appendChild(el("div","celkick","🎉 AI GENESIS CHALLENGE · WINNER 🎉"));
+    var nm = el("div","celname"); nm.appendChild(document.createTextNode("Congratulations, ")); var em = document.createElement("em"); em.textContent = nice(top.s.name); nm.appendChild(em); nm.appendChild(document.createTextNode("!")); card.appendChild(nm);
+    card.appendChild(el("div","celsub", first + " wins the AI Genesis Challenge with " + top.total + " / 100"));
+    card.appendChild(el("div","celprize","🎮 PS5 + GTA 6"));
+    var oth = el("div","celother"); oth.appendChild(el("h4",null,"OTHER WINNERS"));
+    win.slice(1,10).forEach(function(x,i){ var r = el("div","celrow"); r.appendChild(el("b",null,String(i+2))); r.appendChild(el("span",null,nice(x.s.name) + " · " + x.total)); r.appendChild(el("i",null, i+2<=5 ? "AI subscription" : "Alta merch kit")); oth.appendChild(r); });
+    card.appendChild(oth);
+    card.appendChild(el("div","celsub","Top 25 also win scholarships up to ₹3L, and the top 50 get a Letter of Recommendation."));
+    var b = el("button","celbtn","See the full leaderboard →"); b.onclick = function(){ box.classList.remove("on"); setTimeout(function(){ box.remove(); }, 400); }; card.appendChild(b);
+    box.appendChild(card); box.addEventListener("click", function(e){ if (e.target === box) b.onclick(); });
+    document.body.appendChild(box); requestAnimationFrame(function(){ box.classList.add("on"); confetti(cv); });
+    if (!document.getElementById("celopen")){ var ob = el("button","celopen","🏆 Winners"); ob.id = "celopen"; ob.onclick = celebrate; document.body.appendChild(ob); }
+  }
+  function renderAll(){ var l = ranked(); renderHeader(); renderPodium(l); renderTable(l); }
+  renderWeights(); renderAll();
+  document.getElementById("q").addEventListener("input", function(){ renderTable(ranked()); });
+
+  /* ---------- live data from Google Sheet (Public tab, published CSV) ---------- */
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSw7e6MUctwEE32d1JoS99GiRw4rMJkP_S3TOssqs1v5nNze71e3_NWEUr5eLvpCK7oyUUxHrjJFW3c/pub?gid=254785656&single=true&output=csv";
+  function parseCSV(text){
+    var rows = [], row = [], f = "", q = false;
+    for (var i = 0; i < text.length; i++){
+      var c = text[i];
+      if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ','){ row.push(f); f = ""; }
+      else if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ""; }
+      else if (c !== '\r') f += c;
+    }
+    if (f !== "" || row.length){ row.push(f); rows.push(row); }
+    return rows;
+  }
+  function num(v){ v = String(v == null ? "" : v).replace("%","").trim(); return v === "" ? null : n(v); }
+  /* FINAL scores, frozen at 4:26 PM on Sat 5 Dec 2026. The page no longer reads the sheet. */
+  var FINAL_CSV = "Name,Att L1,Att L2,Att L3,Att L4,Quiz L1,Quiz L2,Quiz L3,Quiz L4,HW L1,HW L2,HW L3,HW L4,Project,LinkedIn,Instagram,First,HW note L1,HW note L2,HW note L3,HW note L4,Social note\nSumit K.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846705,,,,,Instagram not following; LinkedIn post shared is not your own post\nAarjav J.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847218,,,,,\nCharvi J.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847264,,,,,\nKhadijah A.,0,1,1,1,,100,100,100,0,8,0,0,,0,0,4004514151,,\"Live app Laterless: save-for-later action tracker, working (8/10)\",,,\naadish j.,1,0,0,0,40,,,,0,0,0,0,,0,0,4003846991,,,,,\nMd A.,0,1,1,1,,100,100,100,0,9,9,9,60,1,1,4004770903,,\"Live app Her Cycle: period tracker, feature-rich (9/10)\",Live app Her Cycle with Gemini AI added (9/10),Live app link + demo video submitted on time (9/10),\nHarshit T.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003847019,,,,,\nKeerthi K.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847043,,,,,\nPuja b.,1,0,0,0,60,,,,0,0,0,0,,0,0,4003846969,,,,,\nSufi k.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847012,,,,,\nPriyadarshini,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846966,,,,,\nRoktim G.,0,1,1,0,,100,100,,4,8,7,0,,1,1,4003857015,\"Demo website only, no homework doc (4/10)\",\"Live app Montera: money tracker, working (8/10)\",\"Live app Open Shifts (new idea), AI feature not clear (7/10)\",,\nTanishqua T.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847008,,,,,\nRajnandani M.,1,1,1,0,100,80,100,,0,0,0,0,,0,0,4003851072,,,,,\nAntima S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846987,,,,,\nAditya S.,1,1,1,1,80,100,100,100,3,9,9,0,,1,1,4003847001,\"650-char doc: problem + solution only, no interviews (3/10)\",\"Live app StudyHub: tasks, syllabus, streaks; feature-rich (9/10)\",Live app StudyHub with Gemini AI chat added (9/10),,\nSameer A.,1,1,1,1,100,100,100,80,4,9,9,0,,1,1,4003847037,\"Project proposal, no conversations (4/10)\",\"Live app Safe Kadam: safety companion, feature-rich (9/10)\",Live app Safe Kadam with Saathi AI (9/10),,\nDebadutta P.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nAnjali,1,1,1,0,100,100,100,,1,8,0,0,,0,0,4003847008,Doc not shared: access denied (1/10),\"Live app FocusBuddy: study timer, working (8/10)\",,,Instagram: not following aigenesis.challenge\nPRANJAL Y.,1,1,1,1,100,100,100,100,4,7,9,9,52,1,1,4003846990,\"Essay on GitHub, no conversations (4/10)\",\"Live app StudyFlow (CBSE tracker) on Manus, basic (7/10)\",Live app StudyTrack with Curio AI study assistant (9/10),Live app link + demo video submitted on time (9/10),\nPratham J.,1,0,0,0,80,,,,0,0,0,0,,1,1,4003846985,,,,,\nAditya A.,1,1,1,1,80,100,100,80,3,2,5,0,,0,0,4003847070,\"Short note (Hindi): problem only, no interviews (3/10)\",\"Netlify site is private (needs login), app cannot be opened (2/10)\",\"Shared an Android APK file, not a live link; could not be tested (5/10)\",,\nBubay N.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nJuveriya F.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846932,,,,,Instagram: not following aigenesis.challenge (was OK earlier; also B.Tech at Alta - not eligible for rewards)\nKhan R.,0,1,0,0,,60,,,0,0,0,0,,0,0,0,,,,,\nAngad B.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846954,,,,,\njay g.,1,1,0,0,80,80,,,0,0,0,0,,0,0,4003846963,,,,,\nOm D.,1,1,1,1,80,100,100,100,6,8,9,9,84,1,1,4003846977,\"Good prompt, but interviews are AI-simulated (as noted in doc) (6/10)\",\"Live app Canteen QuickPass: menu, cart, staff dashboard (8/10)\",Live app Canteen QuickPass with AI food tips and wait-time insights (9/10),Live app link + demo video submitted on time (9/10),\nRishi k.,1,0,1,1,60,,100,100,0,2,8,9,38,0,0,4003846698,,\"Both on-time Netlify links are private (need login), app cannot be opened (2/10)\",Live app NVS Life Buddy with a smart assistant (8/10),Live app link + demo video submitted on time (9/10),\nShreyansh A.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nDivyanshu r.,1,1,1,0,60,100,100,,5,2,0,0,,0,0,4003847030,\"21-page generic project report PDF, no notes from real conversations (5/10)\",\"Netlify site is private (needs login), app cannot be opened (2/10)\",,,\nsiddhant m.,1,0,0,0,100,,,,0,0,0,0,,1,1,4003846960,,,,,\nAryan S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847233,,,,,\nSameer,1,0,1,1,100,,100,100,0,0,0,9,63,0,0,4003847014,,,,Live app link + demo video submitted on time (9/10),\nJitendra S.,1,1,1,1,100,100,100,100,9,8,9,5,84,1,1,4003846868,\"Talked to 4 friends, wrote a full prompt (9/10)\",Live app PaisaTrack: expense tracker with budget/goals (8/10),Live app PaisaTrack with Hisab Kitab AI added (9/10),\"Demo video submitted, but project link is a doc/folder, not a live app (5/10)\",\nMahesh K.,0,1,0,0,,100,,,9,8,0,0,,1,1,4004315882,3 interviews and a full prompt (9/10),\"Live app Government Form Saver: saves form progress, working (8/10)\",,,\nNamish,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847035,,,,,\nSachin Y.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847025,,,,,\nShreyank k.,0,0,1,0,,,100,,0,0,0,0,,0,0,4004794068,,,,,\nMahesh K.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846986,,,,,\nFaeyaz A.,1,1,1,1,100,100,100,100,4,8,2,0,,1,1,4003846934,\"Essay about own problem, no interviews or prompt (4/10)\",\"Live app Wardrobe: closet + outfits manager, working (8/10)\",\"Link asks for a Vercel login, app cannot be opened (2/10)\",,\nYASH V.,1,0,1,0,80,,100,,10,2,0,0,,1,1,4003846991,Doc: problem + conversations with liked/confused (10/10),\"Gemini chat link, not a live app link (2/10)\",,,\nSyed a.,1,1,1,1,100,40,100,100,0,8,6,9,40,1,1,4003847046,,\"Live app OfferHub: offers in one place, matches L1 problem (8/10)\",App is live but no AI feature visible (6/10),Live app link + demo video submitted on time (9/10),\nKushal S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847010,,,,,\nSubhankar J.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846988,,,,,\nAnurag A.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846735,,,,,Instagram: not following aigenesis.challenge\nAhsan N.,1,1,1,1,100,100,100,100,10,8,9,9,40,1,1,4003849785,\"Doc: problem validation, 5 people, liked/confused (10/10)\",Live app SaveWise: savings finder with several pages (8/10),Doc + live app SaveWise with Gemini AI Savings Advisor (9/10),Live app link + demo video (video link inside the feedback doc) submitted on time (9/10),\nSabyasachi M.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846943,,,,,\nDeepak V.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003847042,,,,,\nKanishk S.,1,1,1,0,100,100,100,,0,9,0,0,,0,0,4003846251,,\"Live app DayFlow: planner with tasks, focus, deadlines; feature-rich (9/10)\",,,\nAlphiya N.,1,1,1,0,80,100,100,,5,9,6,0,,0,0,4003846999,\"Doc: problem framed, little/no conversation notes (5/10)\",\"Live app StudyNest: full study space, many features (9/10)\",App is live but no AI feature visible (6/10),,Instagram: not following aigenesis.challenge\nMadhav T.,0,1,0,1,,100,,100,0,0,9,9,7,0,0,4004449657,,,Live app Dietrich: AI food label auditor (9/10),Live app link + demo video submitted on time (9/10),\nAlpha G.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846977,,,,,\nAryash,1,1,0,1,80,100,,100,9,9,9,9,32,1,1,4003846984,\"Doc: problem + 4 people, liked/confused (9/10)\",\"Live app DeepTrace: claim/link investigation, matches L1 problem (9/10)\",Live app DeepTrace: AI-powered investigation (9/10),Live app link + demo video submitted on time (9/10),\nAfnan M.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nAradhya G.,1,1,1,1,100,100,100,100,2,8,0,0,,1,1,4003847013,Doc not shared: access denied (2/10),Live app BoardWise: lesson finder by class/chapter (8/10),,,\nYash t.,1,1,1,0,80,100,100,,4,8,7,9,8,1,1,4003846975,\"Idea presentation, no conversations or prompt (4/10)\",\"Live app SmartStore AI: shop dashboard, working (8/10)\",\"SmartStore AI: basic AI assistant added, needs API key to work (7/10)\",Live app link + demo video submitted on time (9/10),\nRITESH K.,0,1,1,1,,100,100,100,4,8,9,9,21,1,1,4004168234,\"App and pitch deck links, no conversations (4/10)\",Live app GlitchX: life OS with goals/focus/insights (8/10),Live app GlitchX AI with 'Ask GlitchX AI' assistant (9/10),Live app link + demo video submitted on time (9/10),\nIqra A.,1,1,1,1,100,100,100,100,6,8,7,5,12,0,0,4003847068,\"3 short opinions, no 3 questions or prompt (6/10)\",Doc with app link + reviews from testers (8/10),\"Shared Netlify dashboard link, not the live link; live app has Praxis AI Tutor (7/10)\",\"Demo video submitted, but project link is a doc/folder, not a live app (5/10)\",\nSwarali M.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846965,,,,,\nBashama A.,1,1,1,1,100,100,100,100,5,4,8,9,74,0,0,4003847036,Doc: problem + brief friends' views (5/10),\"Google Doc about the problem, no live app link (4/10)\",Live app ExamForge: ISC revision hub with AI help (8/10),Live app link + demo video submitted on time (9/10),\nabilash,1,0,0,0,100,,,,0,0,0,0,,0,0,4003848304,,,,,\nRishika R.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846971,,,,,\nHimanshi,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nSoham G.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847108,,,,,\nAbhishek K.,0,0,0,0,,,,,8,0,0,0,,0,0,4004006023,Doc: 3 conversations notes liked/confused (8/10),,,,\nAnshika M.,1,0,0,0,60,,,,0,0,0,0,,0,0,4003846976,,,,,\nMuskan a.,1,1,1,0,100,100,100,,0,0,0,0,,0,0,4003846997,,,,,\nkrishna p.,0,1,1,1,,100,100,100,9,8,6,9,72,0,0,4003853393,Prompt and 3 friends asked the 3 questions (9/10),Live app Today: daily goals and tasks tracker (8/10),\"Live app Today (on Render), no AI feature visible (6/10)\",Live app link + demo video submitted on time (9/10),\nVed T.,1,1,1,1,100,100,100,100,4,9,9,9,94,1,1,4003846960,\"Built an app with a prompt, no conversations (4/10)\",\"Live app CivicMind AI: civic issue reporting with map, matches L1 problem (9/10)\",Live app CivicMind AI with CivicGuide chat helper (9/10),Live app link + demo video submitted on time (9/10),\nSubhra P.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nKrushna j.,1,0,0,0,60,,,,0,0,0,0,,0,0,4003851303,,,,,\nKhushi P.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nDev S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846156,,,,,\nRiyansh S.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003847034,,,,,\nAqdas K.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846986,,,,,\nAditya G.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847030,,,,,\nShaganpreet k.,1,0,0,0,100,,,,6,0,0,0,,0,0,4003847037,One-line summary of friends and a short prompt (6/10),,,,\nAman K.,0,1,0,0,,100,,,0,8,0,0,,0,0,4004467105,,\"Live app PlacementMate: deadline tracker, working form (8/10)\",,,\nKartikeya p.,1,1,1,0,80,100,100,,6,8,0,0,35,1,1,4003847022,\"Persona-style interviews, no prompt (6/10)\",Live app AutoFlo: workflows app with demo login (8/10),,Live app link submitted but no demo video (6/10),\nHarshit s.,0,1,0,1,,100,,100,0,9,9,6,57,0,0,4004457526,,\"Live app ScholarFind: scholarship finder, feature-rich (9/10)\",Live app ScholarFind with an AI chat assistant added (9/10),Live app link submitted but no demo video (6/10),\nkartik,1,0,0,0,80,,,,0,0,0,0,,0,0,4003847194,,,,,\nMohd A.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846203,,,,,\nTanaz A.,0,1,0,0,,80,,,0,0,0,0,,0,0,0,,,,,\nNandani s.,1,0,0,0,100,,,,2,0,0,0,,0,0,4003846975,\"Doc is private, could not be opened (2/10)\",,,,\nShivam A.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846960,,,,,\nRajender B.,1,0,0,0,40,,,,0,0,0,0,,0,0,4003846437,,,,,\n~PRAGATI,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847022,,,,,\nNaitik A.,0,0,0,1,,,,100,0,0,0,0,,0,0,0,,,,,\nHarkshit,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846963,,,,,\nVaradraj S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846943,,,,,\nSayyed M.,1,1,1,1,100,100,100,100,4,8,0,9,40,1,1,4003847041,\"Handwritten note: problem and idea only, no conversation notes (4/10)\",Live app Fashion Fusion: style analysis and outfits (8/10),,Live app link + demo video submitted on time (9/10),\nTathapi R.,1,0,0,0,60,,,,0,0,0,0,,0,0,4003846151,,,,,\nSamer S.,0,1,1,0,,80,80,,0,0,0,0,,0,0,0,,,,,\nTrishika D.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846979,,,,,\nDivesh a.,1,0,0,0,60,,,,0,0,0,0,,0,0,4003846243,,,,,\nYash B.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003847100,,,,,\nVasu J.,1,1,1,1,100,100,100,40,5,8,0,0,,0,0,4003847017,Doc: 1 person's story only (5/10),\"Live app Stillness: focus timer for study, working (8/10)\",,,\nMuskan R.,0,1,0,0,,100,,,0,0,0,0,,0,0,0,,,,,\nNikhil G.,1,0,0,0,40,,,,0,0,0,0,,0,0,4003846998,,,,,\nFarhan K.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846189,,,,,\nAbhirup K.,1,1,1,1,100,100,100,100,7,8,9,5,80,0,0,4003846936,\"Doc: strong problem (blind students and graphs), but responses taken from Reddit, not own conversations (7/10)\",Doc with live link + write-up about app and testing (Blearnsh) (8/10),Doc with redeploy link; Gemini AI added to explain graphs (9/10),\"Demo video submitted, but project link is a doc/folder, not a live app (5/10)\",Instagram: not following aigenesis.challenge\nHarshwardhan S.,1,1,1,1,100,100,100,100,9,6,8,9,40,1,1,4003846988,3 interviews with liked / confused notes (9/10),\"Live site EDYMA: mostly a landing page, few working features (6/10)\",Live learning platform (Lumora) with an AI learning toolkit (8/10),Live app link + demo video submitted on time (9/10),\naditya,0,1,1,1,,80,100,100,5,9,9,9,32,0,0,4004121250,\"4-slide pitch page (ClauseGuard), no notes from 3 conversations (5/10)\",\"Live app ClauseGuard: terms-of-service scanner, matches L1 problem (9/10)\",Live app ClauseGuard: AI terms scanner (9/10),Live app link + demo video submitted on time (9/10),\nSoumya,0,0,1,0,,,100,,0,0,0,0,,0,0,0,,,,,\nChaitanya S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847026,,,,,\nAadarsh J.,1,1,1,1,100,100,100,100,9,9,9,9,76,1,1,4003846944,\"Doc: problem statement + interview notes, liked noted, ReTrack (9/10)\",\"Live app ReTrack: full returns/refund tracker, many features (9/10)\",Live app ReTrack with an Assistant + smart SMS intake (9/10),Live app link + demo video submitted on time (9/10),\nSoham J.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847046,,,,,\nSarthak C.,1,0,0,0,100,,,,0,6,0,0,,0,0,4003846965,,\"Site looks like an event landing page, not clearly the app built in session (6/10)\",,,\nAbdul M.,0,1,1,1,,100,100,100,0,8,9,9,59,1,1,4004451618,,\"Live app ShopStock: inventory + sales tracker, working (8/10)\",Live app ShopStock with a Gemini AI assistant added (9/10),Live app link + demo video submitted on time (9/10),\nAnsh G.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003852238,,,,,\nPrakhyat B.,1,1,1,1,100,100,100,100,0,8,9,9,56,1,1,4003846946,,Live app StudyNest: tasks by subject + notes (8/10),Live app StudyNest with Ask Study AI (9/10),Live app link + demo video submitted on time (9/10),\nTaamdav,0,1,1,1,,100,100,100,0,8,2,9,32,1,1,4004534313,,Live app VAYU: community pollution reports (8/10),\"Netlify site is private (needs login), app cannot be opened (2/10)\",Live app link + demo video submitted on time (9/10),\nMosba m.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847040,,,,,\nAmish K.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847002,,,,,\nLaksh K.,1,1,1,1,100,100,80,100,6,8,9,9,75,1,1,4003847100,\"Prompt done, only 2 one-line friend comments (6/10)\",\"Live app FetchAI: search + pinboard, working (8/10)\",Live app FetchAI with Gemini-powered AI search (9/10),Live app link + demo video submitted on time (9/10),\ngyan s.,1,1,1,1,100,100,100,100,8,0,8,6,88,1,1,4003846973,Doc: problem + survey of 5 classmates with findings and quotes (8/10),,Live app Bench 9: virtual practical lab with an AI helper (8/10),Live app link submitted but no demo video (6/10),\nD. m.,1,1,1,0,100,100,100,,9,9,0,0,,0,0,4003846325,3 family interviews with feedback (9/10),\"Live app Nexora AI: three assistants, multi-language (9/10)\",,,\nShivam k.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846958,,,,,\nKADHIR K.,1,1,1,1,100,100,100,100,6,2,8,9,35,1,1,4003846663,\"Detailed blueprint: problem, 5 whys and prompt, but no notes from talking to people (6/10)\",\"Link shows 404 Page not found, app not live (2/10)\",Live app AI Study Room with an AI assistant (8/10),Live app link + demo video submitted on time (9/10),\nVishwajeet P.,1,1,1,0,100,100,100,,9,9,9,9,38,0,0,4003847003,Doc: problem + 3 user interviews with the 3 questions (Findora) (9/10),\"Live app Findora AI: shopping/learning assistant, matches L1 problem (9/10)\",Live app Findora AI with multiple AI engines (9/10),Live app link + demo video submitted on time (9/10),Instagram: not following aigenesis.challenge\nGaurav S.,0,1,1,1,,100,100,100,0,9,9,0,,0,0,4004593522,,\"Live app Foundly: lost & found platform, multi-language (9/10)\",Live app Foundly with Scout AI agent added (9/10),,\nSoham M.,1,1,0,0,100,100,,,2,9,0,0,,0,0,4003847008,Drive folder not shared: access denied (2/10),\"Live app Crop Growth Tracker: monitor, analytics, assistant (9/10)\",,,\nAditya K.,1,1,1,1,100,100,100,100,8,8,7,9,86,1,1,4003846977,\"Doc: problem, people's responses, liked/confused (8/10)\",\"Live app QueueLess: token queue system, matches L1 problem (8/10)\",\"Live app QueueLess AI, AI feature not clearly visible (7/10)\",Live app link + demo video submitted on time (9/10),\nSarthak,1,1,1,0,100,100,100,,6,8,0,0,,1,1,4003846927,\"Talked to 1 person, no prompt (6/10)\",\"Live app LinkVault: save and search links, working (8/10)\",,,\nSrijan P.,1,1,1,0,100,100,100,,2,9,0,0,,1,1,4003846951,Doc not shared: access denied (2/10),Live app Calamity Shield AI: weather + disaster help (9/10),,,\nAarush m.,1,1,1,1,100,100,100,100,9,9,9,5,87,1,1,4003846360,\"Doc: problem, prompt and 4 people interviewed with liked/confused notes (9/10)\",Live app Swyam: full CBSE courses + doc with feedback from testers (9/10),\"Live app Swyam with Sarthi AI tutor: voice doubts, step-by-step solving, notes (9/10)\",\"Demo video submitted, but project link is a doc/folder, not a live app (5/10)\",\nAkash P.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847009,,,,,\nRajveer D.,1,1,1,1,100,100,100,100,2,7,7,9,40,1,1,4003846379,Doc not shared: access denied (2/10),Live app My Day: simple daily tracker (7/10),Basic day tracker with an AI chat added (7/10),Live app link + demo video submitted on time (9/10),\nShubh B.,1,1,0,1,100,100,,100,6,9,9,9,38,1,1,4003846945,\"Google Form survey of 3 people, no prompt (6/10)\",\"Live app BiteSize Study: textbook pages into lessons, feature-rich (9/10)\",Live app FolioStream: generates audiovisual lessons from text or a book photo (9/10),Live app link + demo video submitted on time (9/10),\nAditya h.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846940,,,,,\nAnishwar R.,1,1,1,0,100,100,100,,1,0,0,0,,0,0,4003846985,Broken doc link (no document id) (1/10),,,,\nAnanda R.,1,1,1,1,100,100,100,100,10,8,9,9,56,1,1,4003847022,Doc: problem + conversations with liked/confused (10/10),\"Live app TrackMate: parcel tracker, working forms (8/10)\",Live app TrackMate with Ask AI added (9/10),Live app link + demo video submitted on time (9/10),\nSarthak T.,1,1,1,1,100,100,100,100,8,2,7,0,,1,1,4003846977,3-page user feedback PDF (Regalis) (8/10),\"Netlify site is private (needs login), app cannot be opened (2/10)\",\"Live app Regalis (exam practice), AI feature not clearly visible (7/10)\",,\nMayukh S.,1,1,0,0,80,100,,,0,0,0,0,,0,0,4003846961,,,,,\nShiv M.,1,1,1,1,100,100,100,100,6,8,9,9,58,1,1,4003846953,\"Only 2 one-line replies, no prompt (6/10)\",\"Live app One Gallery: photo library, working (8/10)\",\"Two live apps with 'Ask AI' features (Little Lift, One Gallery) (9/10)\",Live app link + demo video submitted on time (9/10),\nSiddharth J.,1,1,0,1,100,100,,100,6,6,9,0,,1,1,4003846380,\"Detailed prompt plus chats with AI, no real people (6/10)\",Hugging Face app does not open (stuck on Preparing Space) (6/10),Live app Vibecut with Gemini 'Ask AI' (9/10),,\nMd M.,1,0,1,0,100,,100,,9,8,9,9,49,0,0,4003847055,Doc: problem + conversations with liked/confused (9/10),Live app AI Study Assistant: notes into revision cards (8/10),Live app AI Study Assistant with chat (9/10),Live app link + demo video submitted on time (9/10),\nSamriddhi G.,1,1,1,1,100,100,100,100,4,5,4,9,30,1,1,4003846936,\"Proposal essay, no conversations (4/10)\",\"1-page PDF of reviews/features, no live app link (5/10)\",\"1-page PDF, no live app link (4/10)\",Live app link + demo video submitted on time (9/10),\nEshant k.,0,1,1,1,,100,100,100,0,8,6,0,,0,0,4003853701,,\"Live app SkillEarn: student opportunity board, working (8/10)\",App asks for sign-in; AI career buddy could not be seen (6/10),,\nKishan U.,1,1,1,0,100,100,100,,0,0,0,0,,0,0,4003846974,,,,,\nAadhya y.,0,1,0,1,,100,,100,0,0,0,0,,0,0,0,,,,,\nAYUSH S.,1,1,1,1,100,100,100,100,9,8,9,9,60,1,1,4003847059,Doc: problem + 3 interviews Q&A (AkiDoct) (9/10),App link (MagicDoct) shared inside a doc; app works (8/10),Live app MagicDoct: AI symptom assessment (9/10),Live app link + demo video submitted on time (9/10),\nAnurag M.,1,1,0,0,100,100,,,0,0,0,0,,0,0,4003846955,,,,,\nVivan T.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847006,,,,,\nRishit,0,1,0,0,,100,,,0,9,0,0,,1,1,4004447355,,Live app AniLearn.X: AI learning animations with sign-in (9/10),,,\nPrabhudatta S.,1,1,1,1,100,100,100,100,9,8,9,9,40,1,1,4003846987,3 conversations with liked / confused notes (9/10),Live app Sera: stress relief with patterns + audio (8/10),Live app Sera with AI triage feature (9/10),Live app link + demo video submitted on time (9/10),\nAngel,1,1,1,1,100,100,100,100,4,5,0,0,,1,1,4003846961,Doc: problem + 1 short user note (4/10),\"HTML file shared on iCloud, not a live deployed link (5/10)\",,,\nKaran s.,1,0,1,1,100,,100,100,6,9,8,9,32,1,1,4003846997,\"Doc: answers to the 3 questions, few people (6/10)\",\"Live app CoachingOS: full institute management, feature-rich (9/10)\",Live app PrepPulse with a smart student attention score added (8/10),Live app link + demo video submitted on time (9/10),\n\u2c6b\u0246\u20a6\u20ad\u20b3\u0142,0,0,0,0,,,,,9,0,0,0,,0,0,4004102996,\"3 friends asked the 3 questions, with feedback (9/10)\",,,,\nKaushik W.,0,0,0,0,,,,,9,0,0,0,,0,0,4004359577,Doc: problem + conversations with liked/confused (9/10),,,,\nAditya k.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846959,,,,,\nAditi,1,0,0,0,80,,,,6,0,0,0,,0,0,4003847021,\"Doc: road problem + 3 people, short notes, no liked/confused (6/10)\",,,,\nSamarth G.,0,1,1,1,,100,100,100,0,0,0,0,,0,0,4004449823,,,,,\nSom S.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846378,,,,,\nA.S.Pranjal,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846976,,,,,\nPranavasaastha T.,1,1,1,1,100,100,100,100,4,8,8,0,,1,1,4003846887,\"Website link only, no homework doc (4/10)\",Live app EatMeFirst: fridge/food waste helper (8/10),Live app EatMeFirst with login and assistant (8/10),,\nJatin W.,1,0,0,0,60,,,,0,0,0,0,,0,0,4003847074,,,,,\nSanved S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003849863,,,,,\nVedansh M.,1,0,0,0,100,,,,8,0,0,0,,1,1,4003846967,2-page Q&A PDF with user answers (Medicare) (8/10),,,,\nAmit P.,1,1,1,1,100,100,100,100,6,8,9,5,61,0,0,4003846947,\"Strong problem doc + prompt (ScamLens), but no notes from talking to people (6/10)\",\"Live app ScamLens (shared via doc): URL scam scanner, matches L1 problem (8/10)\",Live app ScamLens with Gemini Investigate with AI (9/10),\"Demo video submitted, but project link is a doc/folder, not a live app (5/10)\",\nPranav K.,1,0,0,0,80,,,,4,0,0,0,,0,0,4003847036,\"GitHub repo only, no conversations (4/10)\",,,,\nYashraj b.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846985,,,,,Instagram: not following aigenesis.challenge\nUtkarsh V.,1,1,1,1,100,100,100,100,6,9,9,9,83,1,1,4003846996,\"Has a prompt, only 1 conversation (shop owner) (6/10)\",\"Live app Retail's GM: store, expiry, stock and sales manager, feature-rich (9/10)\",Live app Retail's GM with Retail AI Copilot (9/10),Live app link + demo video submitted on time (9/10),\nSudipta N.,1,0,0,0,100,,,,0,0,0,0,,1,1,4003846913,,,,,\nRohith S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846972,,,,,\nSanskruti B.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846962,,,,,Instagram not following; LinkedIn post is a copy of our leaderboard message\nSuryansh S.,1,1,1,1,100,100,100,100,6,9,9,9,73,1,1,4003846952,\"Liked / confused summary only, no interview details (6/10)\",\"Live app AfterBuy: product life manager, feature-rich (9/10)\",Live app AfterBuy with AI chatbot added (9/10),Live app link + demo video submitted on time (9/10),\nYuvraj S.,0,1,0,0,,100,,,9,9,0,0,,0,0,4004444737,Doc: problem + conversations with liked/confused (9/10),\"Live app FixLoop AI: civic reports + impact map, matches L1 problem (9/10)\",,,Instagram: not following aigenesis.challenge\nAman N.,1,1,1,1,100,100,100,100,4,9,9,9,87,1,1,4003847192,\"GitHub repo only, no problem doc or conversation notes (4/10)\",\"Live app EduManage: fee + attendance app, feature-rich (9/10)\",Live app EduManage with AI Copilot (9/10),Live app link + demo video submitted on time (9/10),\nAdesh j.,1,0,1,0,100,,100,,3,0,0,0,,1,1,4003853077,\"Only a website-building prompt, no problem/interviews (3/10)\",,,,\nNandni k.,1,0,0,0,80,,,,0,0,0,0,,0,0,4003846955,,,,,\nAarabhya S.,0,1,1,0,,100,100,,0,9,0,0,,0,0,4004328142,,\"Live app NOVA: full student workspace with sign-in, many features (9/10)\",,,\nHimanshu R.,1,1,1,1,100,100,100,100,5,0,0,0,,0,0,4003847052,\"8-page project design PDF, but no notes from talking to people (5/10)\",,,,\nPuranjay A.,1,1,1,1,100,100,100,100,9,9,9,9,74,1,1,4003846914,\"4 interviews, prompt and learnings (PDF) (9/10)\",\"Live app Food For Us: recipe saver, feature-rich (9/10)\",Live app Food For Us with 'Cook with AI' (9/10),Live app link + demo video submitted on time (9/10),\nMahammad k.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847004,,,,,\nPranav S.,1,0,0,0,100,,,,4,0,0,0,,0,0,4003847388,\"GitHub repo only, no conversations (4/10)\",,,,\nSurypratap K.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847020,,,,,\nRahul i.,1,0,0,0,40,,,,0,0,0,0,,0,0,4003846985,,,,,\nAaditya R.,0,1,0,0,,100,,,8,4,0,0,,0,0,4004335222,\"Doc: 3 conversations with liked/confused, file conversion (8/10)\",\"GitHub repo only, no live app link (4/10)\",,,LinkedIn post link says the post was deleted (checked 23 Nov). Share an active post\nAnuj S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846941,,,,,\nJitendra k.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847040,,,,,\nPrasad y.,1,1,1,1,100,100,100,100,4,9,6,0,,1,1,4003847034,\"1-page doc (136 words): problem only, no conversation notes (4/10)\",\"Live app ALTA admin office portal: deadlines/SLA tracker, matches L1 problem (9/10)\",\"Live app ALTA admin portal, no AI feature visible (6/10)\",,\nVikhyat S.,1,0,0,0,100,,,,9,0,0,0,,0,0,4003846938,Prompt and 3 detailed conversations (9/10),,,,\nDevraj P.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846158,,,,,\nMuskan G.,0,1,0,0,,100,,,8,9,0,0,,0,0,4004382699,\"Doc: 3 friends answered the 3 questions, no liked/confused (8/10)\",\"Live app Recall + bug fix + feedback from 2 testers, all 3 tasks done (9/10)\",,,\nSavio X.,1,1,1,0,100,100,100,,6,8,9,9,24,1,1,4003847000,\"Good prompt and persona, no real conversations (6/10)\",Live app Deadline Dost: student deadline command centre (8/10),Live app Deadline Dost with Gemini AI built in (9/10),Live app link + demo video submitted on time (9/10),\nRishit a.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846969,,,,,\nAkshay Y.,1,0,0,0,100,,,,4,0,0,0,,0,0,4003846950,\"GitHub repo only, no problem doc or conversation notes (4/10)\",,,,Instagram _.akshay.06 is not following aigenesis.challenge\nPranav D.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847032,,,,,\nKARANGULA R.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003846974,,,,,\nHarshit,1,1,1,1,100,100,100,100,3,8,9,9,48,1,1,4003847003,\"AI template; doc says personas are examples, not interviews (3/10)\",\"Live app Buddy: learning-plan helper, working (8/10)\",Live app Buddy with AI session generation (9/10),Live app link + demo video submitted on time (9/10),\nP.Tanu S.,1,1,1,1,100,100,100,100,9,9,9,9,69,1,1,4003847022,Doc: problem + conversations with liked/confused (9/10),\"Live app CrackViva: viva practice, matches L1 problem (9/10)\",Live app CrackViva with AI viva stress-test (9/10),Live app link + demo video submitted on time (9/10),\nH. S.,1,0,0,0,100,,,,0,0,0,0,,0,0,4003847037,,,,,\nAshwin R.,1,1,1,0,80,100,100,,5,9,2,0,,0,0,4003847043,\"Only a prototype app (MediCare), no problem doc or conversation notes (5/10)\",\"Live app MediCare: full medicine reminder, very feature-rich (9/10)\",Both links show Netlify 'Site not found' (2/10),,\nKrishnaja,1,0,0,0,100,,,,4,0,0,0,,0,0,4003847191,\"GitHub app only, no conversations (4/10)\",,,,\nAnurag,1,0,0,0,100,,,,0,0,0,0,,0,0,4003849771,,,,,\n";
+  function load(){
+    Promise.resolve({ok:true,text:function(){return Promise.resolve(FINAL_CSV);}})
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(text){
+        var all = parseCSV(text), head = (all[0] || []).map(function(h){ return String(h).trim().toLowerCase(); });
+        function col(name){ return head.indexOf(name.toLowerCase()); }
+        function g(c, name){ var i = col(name); return i > -1 ? c[i] : ""; }
+        var rows = all.slice(1).filter(function(c){ return c[0] && c[0].trim(); });
+        state.students = rows.map(function(c){
+          return {name:c[0].trim(), city:String(g(c,"City")||"").trim(),
+            att:["Att L1","Att L2","Att L3","Att L4"].map(function(h){ return num(g(c,h)); }),
+            quiz:["Quiz L1","Quiz L2","Quiz L3","Quiz L4"].map(function(h){ return num(g(c,h)); }),
+            hw:["HW L1","HW L2","HW L3","HW L4"].map(function(h){ return num(g(c,h)); }),
+            project:num(g(c,"Project")), li:num(g(c,"LinkedIn"))?1:0, ig:num(g(c,"Instagram"))?1:0, first:num(g(c,"First"))};
+        });
+        state.stage = "Final";
+        state.updated = "final";
+        renderAll();
+        if (!window.__celebrated){ window.__celebrated = 1; celebrate(); }
+      })
+      .catch(function(){ document.getElementById("updated").textContent = "Couldn't refresh, retrying…"; });
+  }
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("button[data-yt]"); if (!b) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + b.getAttribute("data-yt") + "?autoplay=1&rel=0&modestbranding=1";
+    f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true; f.title = b.getAttribute("aria-label");
+    b.replaceWith(f);
+  });
+  load();
+})();
+</script>
+
 </body>
 </html>
